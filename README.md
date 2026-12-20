@@ -3,9 +3,9 @@
 Free Chromium Manifest V3 extension, based on the compact interface of the first Horniboy commit (4fdad48b39a2e7f1dec71baf877fa436ed9091c9). Gray toolbar, history ribbon, site toggles and restrained folk-pattern accents. No remote rendering, account or paid API.
 
 ## Install (Chrome / Edge desktop)
-1. Download this branch as ZIP or clone it.
-2. Run npm ci and npm run build with Node 20+ (or use the CI artifact named horniboy-build).
-3. Open chrome://extensions or edge://extensions, enable Developer mode, choose Load unpacked, select dist/ (or the extracted CI artifact containing manifest.json).
+1. Download the Chrome add-on ZIP from [GitHub Releases](https://github.com/Bullface/horniboy_web/releases) (choose the `horniboy-chrome-v*.zip` asset, not the source code ZIP).
+2. Extract it to a permanent folder. The extracted folder must contain `manifest.json` directly.
+3. Open chrome://extensions or edge://extensions, enable Developer mode, choose Load unpacked, and select that folder. For a local developer build, use this branch, run `npm ci` and `npm run build` with Node 20+, and load `dist/`. Do not use the Cloudflare build.
 4. Pin the Horniboy extension and click its toolbar icon. Enter a product and Search.
 
 The control window opens on the selected monitor; real shop windows tile beneath it. Use site checkboxes, previous/next batches and the Columns selector. Real shop pages retain their usual cookies, navigation and stock information. This is **not** an iframe or a single embedded browser tab. Native window placement is subject to OS/browser minimum window sizes and window manager behavior; on a small screen, fewer shops fit. The extension reuses its own tabs and removes only managed tabs when changing batches or closing; unrelated tabs are left alone. The status "Page loaded" means the browser load completed, not that a product is available or the page returned HTTP 200.
