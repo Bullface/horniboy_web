@@ -16,3 +16,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 footer{display:flex;align-items:center;gap:5px;padding:6px 10px;border-top:3px double var(--accent);color:var(--muted);font:11px monospace;background:#e5e1d7}footer span{color:var(--accent)}footer small{margin-left:auto;font:inherit}
 dialog{width:min(720px,95vw);max-height:90vh;overflow:auto;border:1px solid #777;padding:16px;background:var(--paper);color:inherit;box-shadow:4px 4px #0003}dialog::backdrop{background:#0005}dialog h2{font:700 18px Georgia,serif;border-bottom:3px double var(--accent);padding-bottom:8px;margin-top:0}dialog textarea{display:block;width:100%;font:12px monospace;min-height:140px;resize:vertical}dialog p{font-size:13px;line-height:1.45}#settingsError{color:#8c2927}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.spacer{flex:1}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto;background:#eeeae2;border:1px solid #b6b0a5;padding:10px;font:12px monospace}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 @media(max-width:600px){#searchInput{flex-basis:100%}#edition{display:none}#views{grid-template-columns:1fr}footer small{display:none}}
+
+/* Cyberpunk-Slav: restrained neon embroidery, compact industrial controls. */
+:root{color:#e4e9f1;background:#0b1019;color-scheme:dark;--line:#36475b;--accent:#ff537c;--panel:#192335;--paper:#111a28;--muted:#a8b7ca}
+.masthead{background:#121c2b;border-bottom:2px solid #ff537c;position:relative}
+.masthead strong{font-family:monospace;letter-spacing:3px;color:#72f4e3}
+.ornament{color:#ff537c;text-shadow:0 0 8px #ff537c;letter-spacing:1px}
+.masthead::after{content:'';height:5px;width:72px;background:repeating-linear-gradient(135deg,#ff537c 0 3px,transparent 3px 6px,#72f4e3 6px 9px,transparent 9px 12px)}
+#search-bar,#controls,#history,#toolbar,#groups,#status,footer{background:#141e2d;border-color:var(--line)}
+#search-bar,#history,#controls,#toolbar,#groups{padding:4px 8px;gap:4px}
+#groups{display:flex;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}
+#groups button[aria-pressed=true]{color:#72f4e3;border-color:#72f4e3;background:#183338}
+#groups button[aria-pressed=false]{color:var(--muted)}
+#controls label{background:#111a28;border-color:var(--line)}
+#controls label[hidden]{display:none}
+button,input,textarea,select{background:var(--paper);color:inherit;border:1px solid var(--line);box-shadow:none;font:inherit}
+input,select{padding:5px}button:hover{background:#26374b;border-color:#72f4e3}
+.primary{background:#72f4e3;color:#0b1720;border-color:#72f4e3;box-shadow:none;font-weight:bold}
+.primary:hover{background:#a2fff0;color:#0b1720}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #72f4e3;outline-offset:2px}
+#status{color:var(--muted);padding:4px 8px}#views{gap:0;padding:0}
+.tag{background:#1b2839;border-color:var(--line)}.ok{color:#8fffc6;background:#15362d}.warn{color:#ffe09a;background:#3a2d18}.bad,#settingsError{color:#ff9ab0;background:#391d2b}
+a{color:#72f4e3}dialog{border-color:#72f4e3;box-shadow:0 0 24px #0009}dialog::backdrop{background:#000b}dialog h2{font-family:monospace}pre{background:#0b1019;border-color:var(--line)}
+.group-row,#groupAssignments label{display:flex;gap:8px;align-items:center;margin:5px 0}.group-row input,#groupAssignments label select{flex:1;min-width:0}#groupAssignments label{justify-content:space-between}#groupAssignments select{max-width:55%}

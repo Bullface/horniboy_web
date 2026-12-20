@@ -1,6 +1,6 @@
-export const VERSION = '3.0.0';
+export const VERSION = '3.1.0';
 export const PLACEHOLDER = '{search_keyword}';
-export const MAX_PROVIDERS = 24;
+export const MAX_PROVIDERS = 64;
 const STORE_KEY = 'horniboy:v3';
 export const DEFAULT_SITES = Object.freeze([
   {name:'Hornbach DE', template:'https://www.hornbach.de/s/{search_keyword}?f.dsall=im+Markt+vorrätig&isInitialRequest=false'},
@@ -9,6 +9,29 @@ export const DEFAULT_SITES = Object.freeze([
   {name:'OBI AT', template:'https://www.obi.at/search/{search_keyword}/'},
   {name:'OBI DE', template:'https://www.obi.de/search/{search_keyword}/'},
 ]);
+export const DEFAULT_GROUPS = Object.freeze([{"id":"g1","name":"Baumarkt AT","active":true},{"id":"g2","name":"Baumarkt DE","active":true},{"id":"g3","name":"3D Druck","active":true},{"id":"g4","name":"Online Marktplätze","active":true},{"id":"g5","name":"Elektronik","active":true},{"id":"g6","name":"Werkzeug","active":true}]);
+const LEGACY_PRESETS = [{"name":"OBI AT","template":"https://www.obi.at/search/{search_keyword}?_availability=store","groupId":"g1","enabled":false},{"name":"Bauhaus AT","template":"https://www.bauhaus.at/search?q={search_keyword}","groupId":"g1","enabled":false},{"name":"Lagerhaus","template":"https://www.lagerhaus.at/marktplatz/suche?q={search_keyword}","groupId":"g1","enabled":false},{"name":"Hornbach DE","template":"https://www.hornbach.de/s/{search_keyword}?f.dsall=im+Markt+vorrätig&isInitialRequest=false","groupId":"g2","enabled":false},{"name":"Bauhaus DE","template":"https://www.bauhaus.info/search?availability=561&page=1&q={search_keyword}","groupId":"g2","enabled":false},{"name":"OBI DE","template":"https://www.obi.de/search/{search_keyword}?_availability=store","groupId":"g2","enabled":false},{"name":"toom","template":"https://toom.de/suche?q={search_keyword}","groupId":"g2","enabled":false},{"name":"Hellweg","template":"https://www.hellweg.de/search?s={search_keyword}","groupId":"g2","enabled":false},{"name":"hagebau","template":"https://www.hagebau.de/search/?q={search_keyword}","groupId":"g2","enabled":false},{"name":"Sonderpreis","template":"https://www.sonderpreis-baumarkt.de/search?q={search_keyword}&search-button=&lang=de_DE","groupId":"g2","enabled":false},{"name":"3DJake","template":"https://www.3djake.de/search?q={search_keyword}","groupId":"g3","enabled":false},{"name":"Filamentwelt","template":"https://www.filamentwelt.de/search?s={search_keyword}","groupId":"g3","enabled":false},{"name":"Prusa","template":"https://www.prusa3d.com/search/?q={search_keyword}","groupId":"g3","enabled":false},{"name":"Anycubic","template":"https://store.anycubic.com/search?q={search_keyword}","groupId":"g3","enabled":false},{"name":"Printables","template":"https://www.printables.com/search?q={search_keyword}","groupId":"g3","enabled":false},{"name":"Thingiverse","template":"https://www.thingiverse.com/search?q={search_keyword}&type=things","groupId":"g3","enabled":false},{"name":"MakerWorld","template":"https://makerworld.com/en/search?q={search_keyword}","groupId":"g3","enabled":false},{"name":"Cults3D","template":"https://cults3d.com/de/suche?q={search_keyword}","groupId":"g3","enabled":false},{"name":"MyMiniFactory","template":"https://www.myminifactory.com/search/?q={search_keyword}","groupId":"g3","enabled":false},{"name":"Amazon DE","template":"https://www.amazon.de/s?k={search_keyword}","groupId":"g4","enabled":false},{"name":"eBay DE","template":"https://www.ebay.de/sch/i.html?_nkw={search_keyword}","groupId":"g4","enabled":false},{"name":"Willhaben","template":"https://www.willhaben.at/iad/kaufen-und-verkaufen/marktplatz?keyword={search_keyword}","groupId":"g4","enabled":false},{"name":"Geizhals","template":"https://geizhals.de/?fs={search_keyword}","groupId":"g4","enabled":false},{"name":"idealo","template":"https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q={search_keyword}","groupId":"g4","enabled":false},{"name":"Conrad","template":"https://www.conrad.de/de/Search.html?search={search_keyword}","groupId":"g5","enabled":false},{"name":"Reichelt","template":"https://www.reichelt.de/index.html?ACTION=446&s={search_keyword}","groupId":"g5","enabled":false},{"name":"Contorion","template":"https://www.contorion.de/search?q={search_keyword}","groupId":"g6","enabled":false}];
+export function groupFor(site) {
+  const name=site.name.toLowerCase();
+  if(name==='sonderpreis baumarkt')return 'g2';
+  return LEGACY_PRESETS.find(p=>p.name.toLowerCase()===name)?.groupId||null;
+}
+export function freshGroups(){return DEFAULT_GROUPS.map(g=>({...g}));}
+export function effectiveSites(sites,groups){
+  const active=new Set(groups.filter(g=>g.active).map(g=>g.id));
+  return sites.filter(s=>s.enabled&&(!active.size||!s.groupId||active.has(s.groupId)));
+}
+export function restorePresets(sites){
+  const names=new Set(sites.map(s=>s.name.toLowerCase()));
+  const templates=new Set(sites.map(s=>s.template));
+  const result=[...sites];
+  for(const p of LEGACY_PRESETS){
+    if(result.length>=MAX_PROVIDERS)break;
+    if(names.has(p.name.toLowerCase())||templates.has(p.template)||!validTemplate(p.template)||p.name==='Sonderpreis'&&names.has('sonderpreis baumarkt'))continue;
+    result.push({...p});names.add(p.name.toLowerCase());templates.add(p.template);
+  }
+  return result;
+}
 export function validTemplate(template) {
   if (typeof template !== 'string' || template.length > 2048 || !template.startsWith('https://') || template.split(PLACEHOLDER).length !== 2 || /[\u0000-\u0020\\]/.test(template)) return false;
   if (template.slice(8).split(/[/?#]/)[0].includes(PLACEHOLDER)) return false;
@@ -41,14 +64,18 @@ export function parseSites(text) {
 export function formatSites(sites) { return sites.map(s=>s.name+' | '+s.template).join('\n'); }
 export function freshSites() { return DEFAULT_SITES.map(s=>({...s,enabled:true})); }
 export function sanitizeState(value) {
-  if (!value || typeof value !== 'object') return {sites:freshSites(),history:[]};
+  if (!value || typeof value !== 'object') return {sites:restorePresets(freshSites().map(s=>({...s,groupId:groupFor(s)}))),history:[],groups:freshGroups()};
   let sites;
   try {
     sites = parseSites(formatSites(value.sites));
     sites = sites.map(s=>({...s,enabled:value.sites.find(v=>v.template===s.template)?.enabled!==false}));
   } catch { sites = freshSites(); }
   const history = Array.isArray(value.history) ? [...new Set(value.history.filter(s=>typeof s==='string'&&s.trim()&&s.length<=200))].slice(0,10) : [];
-  return {sites,history};
+  const groups=Array.isArray(value.groups)?value.groups.filter(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&g.name.trim()&&g.name.length<=80).slice(0,64).map(g=>({id:g.id,name:g.name,active:g.active!==false})):freshGroups();
+  const ids=new Set(groups.map(g=>g.id));
+  sites=sites.map(s=>{const previous=value.sites?.find?.(v=>v.template===s.template);const groupId=previous&&Object.hasOwn(previous,'groupId')?previous.groupId:groupFor(s);return {...s,groupId:ids.has(groupId)?groupId:null};});
+  if(!Array.isArray(value.groups))sites=restorePresets(sites);
+  return {sites,history,groups};
 }
 export function nextHistory(history, query) { return [query,...history.filter(x=>x.toLowerCase()!==query.toLowerCase())].slice(0,10); }
 export function node(tag,text='',className='') {
@@ -87,18 +114,49 @@ export function createUI({edition, note, settingsNote, onSearch, onSettingsChang
     $('history').replaceChildren(node('strong','Search history:'));
     for(const term of state.history) $('history').append(button(term,()=>{$('searchInput').value=term;void search();}));
   }
+  function renderGroups(){
+    const ribbon=$('groups');ribbon.replaceChildren(node('strong','Groups:'));
+    const all=button('All',()=>{const enable=!state.groups.every(g=>g.active);state.groups.forEach(g=>g.active=enable);save();renderGroups();renderControls();});
+    all.setAttribute('aria-pressed',String(state.groups.every(g=>g.active)));ribbon.append(all);
+    for(const g of state.groups){
+      const b=button(g.name,()=>{g.active=!g.active;save();renderGroups();renderControls();});
+      b.setAttribute('aria-pressed',String(g.active));ribbon.append(b);
+    }
+    ribbon.append(button('Manage groups',()=>{renderGroupEditor();$('groupDialog').showModal();}));
+  }
+  function renderGroupEditor(){
+    const list=$('groupList');list.replaceChildren();
+    for(const g of state.groups){
+      const row=node('div','','group-row'),input=node('input');input.value=g.name;input.maxLength=80;input.setAttribute('aria-label','Rename '+g.name);
+      input.addEventListener('change',()=>{const name=input.value.trim();if(name){g.name=name;save();renderGroups();renderControls();}else input.value=g.name;});
+      const del=button('Delete',()=>{if(del.dataset.armed!=='yes'){del.dataset.armed='yes';del.textContent='Confirm delete';return;}state.groups=state.groups.filter(x=>x.id!==g.id);state.sites.forEach(s=>{if(s.groupId===g.id)s.groupId=null;});save();renderGroups();renderControls();renderGroupEditor();});
+      row.append(input,del);list.append(row);
+    }
+    const assignments=$('groupAssignments');assignments.replaceChildren();
+    for(const site of state.sites){
+      const label=node('label',site.name),select=node('select');
+      const none=node('option','Ungrouped');none.value='';select.append(none);
+      for(const g of state.groups){const o=node('option',g.name);o.value=g.id;select.append(o);}
+      select.value=site.groupId||'';select.setAttribute('aria-label','Group for '+site.name);
+      select.addEventListener('change',()=>{site.groupId=select.value||null;save();renderControls();});
+      label.append(select);assignments.append(label);
+    }
+  }
+  $('addGroup').addEventListener('click',()=>{const input=$('newGroup'),name=input.value.trim();if(!name||state.groups.length>=64)return;state.groups.push({id:crypto.randomUUID(),name,active:true});input.value='';save();renderGroups();renderControls();renderGroupEditor();});
+  $('closeGroups').addEventListener('click',()=>$('groupDialog').close());
   function renderControls(){
     $('controls').replaceChildren(node('strong','Sites:'));
+    const visible=new Set(effectiveSites(state.sites.map(s=>({...s,enabled:true})),state.groups).map(s=>s.template));
     state.sites.forEach(s=>{
-      const label=node('label'),cb=node('input');cb.type='checkbox';cb.checked=s.enabled;
+      const label=node('label'),cb=node('input');cb.type='checkbox';cb.checked=s.enabled;label.hidden=!visible.has(s.template);label.title=state.groups.find(g=>g.id===s.groupId)?.name||'Ungrouped';
       cb.addEventListener('change',()=>{s.enabled=cb.checked;save();onSettingsChange?.();});
       label.append(cb,document.createTextNode(s.name));$('controls').append(label);
     });
   }
   async function search(){
-    const q=$('searchInput').value.trim().slice(0,200), sites=state.sites.filter(s=>s.enabled);
+    const q=$('searchInput').value.trim().slice(0,200), sites=effectiveSites(state.sites,state.groups);
     if(!q){status('Enter a search term.');return;}
-    if(!sites.length){status('Enable at least one website.');return;}
+    if(!sites.length){status('Enable at least one website in the selected groups.');return;}
     const sequence=++searchSequence;
     state.history=nextHistory(state.history,q);save();renderHistory();
     record('search',{providers:sites.length});
@@ -110,10 +168,11 @@ export function createUI({edition, note, settingsNote, onSearch, onSettingsChang
   $('clearHistoryBtn').addEventListener('click',()=>{state.history=[];save();renderHistory();});
   $('settingsBtn').addEventListener('click',()=>{$('siteList').value=formatSites(state.sites);$('settingsError').textContent='';$('settingsDialog').showModal();});
   $('restoreBtn').addEventListener('click',()=>{$('siteList').value=formatSites(freshSites());});
+  $('restorePresets').addEventListener('click',()=>{try{const current=parseSites($('siteList').value);$('siteList').value=formatSites(restorePresets(current));}catch(e){$('settingsError').textContent=e.message;}});
   $('cancelSettings').addEventListener('click',()=>$('settingsDialog').close());
   $('settingsForm').addEventListener('submit',e=>{
     e.preventDefault();
-    try{const sites=parseSites($('siteList').value);state.sites=sites.map(s=>({...s,enabled:state.sites.find(v=>v.template===s.template)?.enabled!==false}));save();renderControls();$('settingsDialog').close();onSettingsChange?.();status('Website list saved. Search again to use the new list.');}
+    try{const sites=parseSites($('siteList').value);state.sites=sites.map(s=>{const previous=state.sites.find(v=>v.template===s.template);return {...s,enabled:previous?.enabled!==false,groupId:previous?previous.groupId:(state.groups.some(g=>g.id===groupFor(s))?groupFor(s):null)};});save();renderControls();$('settingsDialog').close();onSettingsChange?.();status('Website list saved. Search again to use the new list.');}
     catch(error){$('settingsError').textContent=error.message;}
   });
   $('debugBtn').addEventListener('click',()=>{refreshDebug();$('debugDialog').showModal();});
@@ -124,7 +183,7 @@ export function createUI({edition, note, settingsNote, onSearch, onSettingsChang
   window.addEventListener('unhandledrejection',e=>record('browser-rejection',{name:e.reason?.name||'Error'}));
   window.addEventListener('offline',()=>record('network','Offline'));
   window.addEventListener('online',()=>record('network','Online'));
-  renderHistory();renderControls();status('Ready. Enter one search term to check your selected sites.');
+  renderHistory();renderGroups();renderControls();status('Ready. Enter one search term to check your selected sites.');
   record('ready',edition);
   if(new URLSearchParams(location.search).get('debug')==='1'){$('debugDialog').showModal();refreshDebug();}
   return {status,record,report,search,sites:()=>state.sites,clear:()=>{searchSequence++;},query:()=>$('searchInput').value.trim()};

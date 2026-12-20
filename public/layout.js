@@ -1,8 +1,8 @@
 // Pure geometry: never resize unrelated browser windows.
 export function planTiles(area,count,columns=3){
-  if(!Number.isInteger(count)||count<0||count>24)throw new Error('Invalid shop count');
+  if(!Number.isInteger(count)||count<0||count>64)throw new Error('Invalid shop count');
   const a={left:Number(area.left)||0,top:Number(area.top)||0,width:Math.max(320,Math.floor(Number(area.width)||1280)),height:Math.max(300,Math.floor(Number(area.height)||800))};
-  const gap=6, reserve=a.height>=640?Math.min(245,Math.floor(a.height*.32)):0;
+  const gap=0, reserve=a.height>=640?Math.min(245,Math.floor(a.height*.32)):0;
   const height=a.height-reserve;
   const cols=Math.max(1,Math.min(Math.floor(Number(columns)||3),Math.floor((a.width+gap)/486),Math.max(count,1)));
   const rows=Math.max(1,Math.min(3,Math.floor((height+gap)/300)));

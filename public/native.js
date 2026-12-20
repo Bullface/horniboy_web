@@ -41,11 +41,15 @@ export async function launch(api,{query,sites,offset,columns,area,controllerId})
     let owned=old.find(x=>x.template===site.template),t=owned?await alive(api,owned):null;
     try{
       if(t){
+        const existing=await api.windows.get(owned.windowId);
+        if(existing.type!=='popup'){await closeOwned(api,owned);t=null;owned=null;}
+      }
+      if(t){
         try{await api.windows.update(owned.windowId,{state:'normal'});await api.windows.update(owned.windowId,bounds);}
         catch{/* the tab can still be navigated */}
         await api.tabs.update(owned.tabId,{url,active:true});
       }else{
-        const w=await api.windows.create({url,type:'normal',focused:false,...bounds});
+        const w=await api.windows.create({url,type:'popup',focused:false,...bounds});
         const tabs=w.tabs?.length?w.tabs:await api.tabs.query({windowId:w.id});
         if(tabs[0]?.id==null)throw new Error('NO_TAB');
         owned={template:site.template,name:site.name,windowId:w.id,tabId:tabs[0].id};

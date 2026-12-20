@@ -29,11 +29,17 @@ try{
   await controller.locator('#settingsBtn').click();
   await controller.locator('#siteList').fill('One | https://shop-one.example/search?q={search_keyword}\nTwo | https://shop-two.example/search?q={search_keyword}');
   await controller.getByRole('button',{name:'Save sites'}).click();
+  await controller.getByRole('button',{name:'Manage groups'}).click();
+  await controller.locator('#newGroup').fill('Fixture group');
+  await controller.getByRole('button',{name:'Add group',exact:true}).click();
+  const assignment=controller.getByRole('combobox',{name:'Group for One'});
+  await assignment.selectOption({label:'Fixture group'});
+  await controller.getByRole('button',{name:'Done',exact:true}).click();
   await controller.locator('#searchInput').fill('fixture drill');await controller.locator('#searchBtn').click();
   await controller.waitForFunction(()=>document.querySelectorAll('#views .panel').length===2,{},{timeout:20000});
   await controller.waitForFunction(()=>document.querySelector('#status').textContent.includes('Showing 1–2'),{},{timeout:20000});
   const windows=await sw.evaluate(async()=>{const s=await chrome.storage.session.get('horniboyManagedV3');return s.horniboyManagedV3.windows;});
-  assert.equal(windows.length,2);assert.notEqual(windows[0].windowId,windows[1].windowId);
+  assert.equal(windows.length,2);const types=await sw.evaluate(async()=>{const s=await chrome.storage.session.get('horniboyManagedV3');return Promise.all(s.horniboyManagedV3.windows.map(async w=>(await chrome.windows.get(w.windowId)).type));});assert.deepEqual(types,['popup','popup']);assert.notEqual(windows[0].windowId,windows[1].windowId);
   const deadline=Date.now()+20000;
   let shops=[];
   while(Date.now()<deadline){

@@ -11,7 +11,7 @@ jobs:
   release:
     if: github.ref == 'refs/heads/browser-addon'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +19,9 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run check
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: xvfb-run -a node tests/browser-smoke.mjs
       - name: Package clean Chrome extension
         id: package
         shell: bash
@@ -47,4 +50,4 @@ jobs:
           VERSION: ${{ steps.package.outputs.version }}
           ASSET: ${{ steps.package.outputs.asset }}
         run: |
-          gh release create "chrome-v$VERSION" "$ASSET" --target "$GITHUB_SHA" --title "Horniboy Chrome add-on v$VERSION" --latest=false --notes "Download $ASSET (not Source code), extract it to a permanent folder, open chrome://extensions, enable Developer mode, and choose Load unpacked. Select the folder containing manifest.json. This is a standalone Manifest V3 Chrome extension, with Cloudflare files excluded."
+          gh release create "chrome-v$VERSION" "$ASSET" --target "$GITHUB_SHA" --title "Horniboy Chrome add-on v$VERSION" --latest=false --notes "Download $ASSET (not Source code), extract it to a permanent folder, open chrome://extensions, enable Developer mode, and choose Load unpacked. Select the folder containing manifest.json. Changes: compact popup windows, zero layout gaps, restored V2 groups and presets, Cyberpunk-Slav theme. Native OS title bars may remain. Existing settings are preserved; restored extra providers start disabled. Unit and Chromium smoke tests run before publication."

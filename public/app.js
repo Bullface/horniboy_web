@@ -62,6 +62,6 @@ for(const n of [1,2,3,4]){const o=node('option',String(n));o.value=String(n);sel
 select.addEventListener('change',()=>{columns=Number(select.value);if(active)void execute(active,0);});
 const close=button('Close shop windows',async()=>{++generation;stopPoll();try{await rpc({type:'command',action:'close-all'});$('views').replaceChildren();ui.status('Managed shop windows closed.');}catch(e){ui.record('close-error',e.code||'CLOSE_FAILED');}finally{$('searchBtn').disabled=false;prev.disabled=next.disabled=true;active=null;}});
 $('toolbar').append(label,prev,next,close);
-ui=createUI({edition:'BROWSER ADD-ON',note:'Native windows · No iframe restrictions',settingsNote:'Sites open in normal browser windows. Your existing browser cookies remain untouched.',onSearch:params=>execute(params,0)});
+ui=createUI({edition:'BROWSER ADD-ON',note:'Native windows · No iframe restrictions',settingsNote:'Sites open in compact popup windows without tabs or the normal toolbar. Your existing browser cookies remain untouched.',onSearch:params=>execute(params,0)});
 if(!hasExtension){ui.status('This is the add-on edition. Load the dist folder as an unpacked extension in Chrome or Edge.');$('searchBtn').disabled=true;}
 window.addEventListener('pagehide',stopPoll);
